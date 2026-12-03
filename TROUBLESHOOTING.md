@@ -16,6 +16,7 @@ Use [INVENTORY.md](INVENTORY.md) for the live observations. The file map below p
 
 ## Collect evidence for the symptom
 
+- **One checkout URL fails and another works, or `curl` reports `certificate is not yet valid`.** Check `timedatectl` on the Pi. The Pi has no battery-backed clock, and the school network blocks NTP on UDP port 123, so `systemd-timesyncd` cannot sync. A clock that falls behind rejects newly issued certificates. On December 3, 2026, the clock read November 13, and the `vtv.dom.studio` certificate was valid from November 19. Confirm that `htpdate.service` is active and that `journalctl -u htpdate -b` shows no errors. Run `sudo /usr/sbin/htpdate -q -d https://www.google.com` to see the offset without changing the clock.
 - **SSH fails before login.** Use the Pi's current LAN IP or check its active interface from the Pi console. Verify the SSH host key before establishing trust.
 - **The controller does not start.** Use `systemctl status vtv-kiosk-controller.service`, `systemctl cat vtv-kiosk-controller.service` and `journalctl -u vtv-kiosk-controller.service -b` locally. Compare the service account, command and config with the captured files. Review logs and drop-ins for private values before sharing.
 - **Chromium fails to open.** Check the active graphical session through `loginctl`, then confirm which Labwc autostart executes and inspect its Chromium command. Determine the loopback address and port from the reviewed controller and test that URL on the Pi.
