@@ -2,7 +2,7 @@
 
 Raspberry Pi configuration for the VTV Equipment Checkout kiosk. Labwc starts Chromium, which opens a local controller. The controller loads the configured checkout site and provides a recovery screen for network and target settings. The payload includes a Plymouth boot theme.
 
-The configuration was captured from a running arm64 Pi on December 3, 2026. See the [device inventory](INVENTORY.md) for package versions and the [troubleshooting guide](TROUBLESHOOTING.md) for diagnostics. The controller UI passed a local smoke test. A full installation and reboot on a replacement Pi still need validation.
+The configuration was captured from a running arm64 Pi on December 3, 2026. See the [device inventory](INVENTORY.md) for package versions and the [troubleshooting guide](TROUBLESHOOTING.md) for diagnostics. For agent-assisted troubleshooting, start with [AGENTS.md](AGENTS.md). The controller UI passed a local smoke test. A full installation and reboot on a replacement Pi still need validation.
 
 ## Recreate on a replacement Pi
 
