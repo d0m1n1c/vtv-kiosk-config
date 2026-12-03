@@ -1,0 +1,14 @@
+/capture/
+/config.local.json
+/payload/controller/config.json
+.env
+.env.*
+*.nmconnection
+*.pem
+*.key
+*.log
+*.tar
+*.tar.gz
+chromium*/
+__pycache__/
+.DS_Store

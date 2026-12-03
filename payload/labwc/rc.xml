@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+
+  <touch
+    deviceName="10-0038 generic ft5x06 (00)"
+    mapToOutput="DSI-1"
+    mouseEmulation="no"
+  />
+
+  <keyboard>
+    <keybind key="A-W-h">
+      <action name="WarpCursor" to="output" x="-1" y="-1" />
+      <action name="HideCursor" />
+    </keybind>
+  </keyboard>
+
+</openbox_config>

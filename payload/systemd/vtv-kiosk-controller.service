@@ -1,0 +1,18 @@
+[Unit]
+Description=VTV Kiosk Local Controller
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+User=root
+UMask=0077
+StateDirectory=vtv-kiosk
+StateDirectoryMode=0700
+WorkingDirectory=/opt/vtv-kiosk
+ExecStart=/usr/bin/python3 /opt/vtv-kiosk/server.py
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

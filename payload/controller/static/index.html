@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+  >
+
+  <title>VTV Equipment Checkout</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      padding: 20px 32px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    #loadingScreen {
+      background: #000;
+    }
+
+    .loading-logo {
+      width: 115px;
+      height: 115px;
+      object-fit: contain;
+      margin-bottom: 22px;
+    }
+
+    .loading-title {
+      margin: 0 0 22px;
+      font-size: 25px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid #292929;
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 22px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #connectionTrouble {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .trouble-text {
+      color: #aaa;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .form-screen {
+      justify-content: flex-start;
+      padding-top: 22px;
+    }
+
+    .logo {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      margin-bottom: 5px;
+    }
+
+    h1 {
+      margin: 0 0 13px;
+      font-size: 26px;
+      text-align: center;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin-bottom: 10px;
+      opacity: 0.72;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .status {
+      width: 100%;
+      max-width: 640px;
+      padding: 12px 16px;
+      margin-bottom: 13px;
+      border: 1px solid #252525;
+      border-radius: 13px;
+      background: #101010;
+      font-size: 15px;
+    }
+
+    .status-row {
+      min-height: 23px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .status-label {
+      width: 95px;
+      flex: 0 0 95px;
+      color: #999;
+      font-weight: 600;
+    }
+
+    .status-value {
+      min-width: 0;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .target-value {
+      font-size: 13px;
+      color: #ddd;
+    }
+
+    .connected {
+      color: #76e39c;
+    }
+
+    .disconnected {
+      color: #ff8b8b;
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 17px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+
+    .primary {
+      background: #fff;
+      color: #000;
+    }
+
+    .secondary {
+      background: #191919;
+      color: #fff;
+      border: 1px solid #353535;
+    }
+
+    input {
+      width: 100%;
+      max-width: 640px;
+      height: 52px;
+      padding: 11px 15px;
+      margin-bottom: 10px;
+      border: 1px solid #3b3b3b;
+      border-radius: 10px;
+      outline: none;
+      background: #111;
+      color: #fff;
+      font-size: 17px;
+    }
+
+    input:focus {
+      border-color: #777;
+    }
+
+    .networks {
+      width: 100%;
+      max-width: 640px;
+      max-height: 290px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .network {
+      width: 100%;
+      min-height: 48px;
+      margin-bottom: 6px;
+      text-align: left;
+      background: #151515;
+      color: #fff;
+      border: 1px solid #2c2c2c;
+    }
+
+    .network:active {
+      background: #252525;
+    }
+
+    .message {
+      min-height: 23px;
+      margin-top: 8px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .message.loading {
+      color: #ccc;
+    }
+
+    .message.success {
+      color: #76e39c;
+    }
+
+    .message.error {
+      color: #ff8b8b;
+    }
+
+    /*
+     * EDIT TARGET
+     *
+     * Designed specifically for the 800x480 display.
+     * Recent presets are ABOVE the text field so they
+     * remain visible before Squeekboard is opened.
+     */
+
+    #target {
+      padding-top: 18px;
+    }
+
+    #target .subtitle {
+      margin-bottom: 8px;
+    }
+
+    .recent-targets {
+      width: 100%;
+      max-width: 640px;
+      margin-bottom: 8px;
+    }
+
+    .recent-targets-title {
+      margin: 0 0 5px 2px;
+      color: #888;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .recent-target {
+      display: block;
+      width: 100%;
+      height: 38px;
+      min-height: 38px;
+      margin-bottom: 5px;
+      padding: 7px 12px;
+      overflow: hidden;
+      border: 1px solid #2c2c2c;
+      border-radius: 8px;
+      background: #151515;
+      color: #ddd;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recent-target:active {
+      background: #292929;
+    }
+
+    .recent-targets-empty {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      color: #777;
+      font-size: 13px;
+    }
+
+    .target-input-label {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 0 5px 2px;
+      color: #888;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    #targetInput {
+      height: 48px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    #target .actions {
+      margin-top: 0;
+    }
+
+    #target .message {
+      margin-top: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NORMAL / ROUTE -->
+
+  <section
+    id="loadingScreen"
+    class="screen"
+  >
+
+    <img
+      src="/logo.png"
+      class="loading-logo"
+      alt=""
+    >
+
+    <div class="loading-title">
+      Connecting…
+    </div>
+
+    <div class="spinner"></div>
+
+    <div id="connectionTrouble">
+
+      <div class="trouble-text">
+        Having trouble connecting
+      </div>
+
+      <button
+        class="secondary"
+        onclick="openDeviceSettings()"
+      >
+        Open Device Settings
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- /stay STATUS SCREEN -->
+
+  <section
+    id="startup"
+    class="screen"
+  >
+
+    <img
+      src="/logo.png"
+      class="logo"
+      alt=""
+    >
+
+    <h1>
+      Equipment Checkout
+    </h1>
+
+    <div class="status">
+
+      <div class="status-row">
+
+        <div class="status-label">
+          Wi-Fi
+        </div>
+
+        <div
+          id="wifiStatus"
+          class="status-value"
+        >
+          Checking...
+        </div>
+
+      </div>
+
+      <div class="status-row">
+
+        <div class="status-label">
+          Wi-Fi IP
+        </div>
+
+        <div
+          id="wifiIp"
+          class="status-value"
+        >
+          —
+        </div>
+
+      </div>
+
+      <div class="status-row">
+
+        <div class="status-label">
+          Ethernet
+        </div>
+
+        <div
+          id="ethernetStatus"
+          class="status-value"
+        >
+          Checking...
+        </div>
+
+      </div>
+
+      <div class="status-row">
+
+        <div class="status-label">
+          Ethernet IP
+        </div>
+
+        <div
+          id="ethernetIp"
+          class="status-value"
+        >
+          —
+        </div>
+
+      </div>
+
+      <div class="status-row">
+
+        <div class="status-label">
+          Target
+        </div>
+
+        <div
+          id="targetAddress"
+          class="status-value target-value"
+        >
+          Checking...
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="actions">
+
+      <button
+        class="secondary"
+        onclick="showWifiScreen()"
+      >
+        Configure Wi-Fi
+      </button>
+
+      <button
+        class="secondary"
+        onclick="showTargetScreen()"
+      >
+        Edit Target
+      </button>
+
+      <button
+        id="enterKioskButton"
+        class="primary"
+        onclick="enterKiosk()"
+        disabled
+      >
+        Enter Kiosk
+      </button>
+
+    </div>
+
+    <div
+      id="startupMessage"
+      class="message"
+    ></div>
+
+  </section>
+
+
+  <!-- WIFI LIST -->
+
+  <section
+    id="wifi"
+    class="screen"
+  >
+
+    <h2>
+      Configure Wi-Fi
+    </h2>
+
+    <div
+      id="networks"
+      class="networks"
+    ></div>
+
+    <div class="actions">
+
+      <button
+        class="secondary"
+        onclick="scanNetworks()"
+      >
+        Rescan
+      </button>
+
+      <button
+        class="secondary"
+        onclick="showStartup()"
+      >
+        Back
+      </button>
+
+    </div>
+
+    <div
+      id="wifiMessage"
+      class="message"
+    ></div>
+
+  </section>
+
+
+  <!-- WIFI PASSWORD -->
+
+  <section
+    id="password"
+    class="screen form-screen"
+  >
+
+    <h2 id="passwordTitle">
+      Connect to Wi-Fi
+    </h2>
+
+    <div class="subtitle">
+      Enter the Wi-Fi password.
+    </div>
+
+    <input
+      id="wifiPassword"
+      type="password"
+      placeholder="Wi-Fi password"
+      autocomplete="off"
+    >
+
+    <div class="actions">
+
+      <button
+        class="primary"
+        onclick="connectSecuredNetwork()"
+      >
+        Connect
+      </button>
+
+      <button
+        class="secondary"
+        onclick="showWifiScreen()"
+      >
+        Back
+      </button>
+
+    </div>
+
+    <div
+      id="passwordMessage"
+      class="message"
+    ></div>
+
+  </section>
+
+
+  <!-- EDIT TARGET -->
+
+  <section
+    id="target"
+    class="screen form-screen"
+  >
+
+    <h2>
+      Edit Target
+    </h2>
+
+    <div class="subtitle">
+      Select a recent target or enter a new address.
+    </div>
+
+
+    <div class="recent-targets">
+
+      <div class="recent-targets-title">
+        Recent Targets
+      </div>
+
+      <div id="recentTargets"></div>
+
+    </div>
+
+
+    <div class="target-input-label">
+      Target URL
+    </div>
+
+    <input
+      id="targetInput"
+      type="text"
+      placeholder="https://..."
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    >
+
+
+    <div class="actions">
+
+      <button
+        class="secondary"
+        onclick="showStartup()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="primary"
+        onclick="saveTarget()"
+      >
+        Save
+      </button>
+
+    </div>
+
+    <div
+      id="targetMessage"
+      class="message"
+    ></div>
+
+  </section>
+
+
+<script>
+
+  const stayMode =
+    window.location.pathname === "/stay";
+
+  let selectedSSID = null;
+  let currentTargetUrl = null;
+  let currentTargetReady = false;
+  let troubleTimer = null;
+
+
+  async function api(path, options = {}) {
+
+    const response =
+      await fetch(
+        path,
+        {
+          cache: "no-store",
+
+          headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+          },
+
+          ...options
+        }
+      );
+
+    const data =
+      await response.json();
+
+    if (!response.ok) {
+
+      throw new Error(
+        data.message || "Request failed"
+      );
+
+    }
+
+    return data;
+  }
+
+
+  function showScreen(id) {
+
+    document
+      .querySelectorAll(".screen")
+      .forEach(
+        screen => {
+          screen.classList.remove("active");
+        }
+      );
+
+    document
+      .getElementById(id)
+      .classList.add("active");
+
+  }
+
+
+  function setStateColor(
+    element,
+    connected
+  ) {
+
+    element.classList.remove(
+      "connected",
+      "disconnected"
+    );
+
+    element.classList.add(
+      connected
+        ? "connected"
+        : "disconnected"
+    );
+
+  }
+
+
+  function openDeviceSettings() {
+
+    window.location.replace(
+      "http://127.0.0.1:8765/stay"
+    );
+
+  }
+
+
+  function enterKiosk() {
+
+    if (
+      !currentTargetReady ||
+      !currentTargetUrl
+    ) {
+      return;
+    }
+
+    window.location.replace(
+      currentTargetUrl
+    );
+
+  }
+
+
+  /*
+   * NORMAL "/" MODE
+   */
+
+  function startNormalMode() {
+
+    showScreen(
+      "loadingScreen"
+    );
+
+    troubleTimer =
+      setTimeout(
+        () => {
+
+          document
+            .getElementById(
+              "connectionTrouble"
+            )
+            .style.display =
+              "flex";
+
+        },
+        10000
+      );
+
+    checkNormalStatus();
+
+    setInterval(
+      checkNormalStatus,
+      2500
+    );
+
+  }
+
+
+  async function checkNormalStatus() {
+
+    try {
+
+      const status =
+        await api(
+          "/api/status"
+        );
+
+      currentTargetUrl =
+        status.targetUrl;
+
+      currentTargetReady =
+        status.targetReady;
+
+      if (
+        status.targetReady &&
+        status.targetUrl
+      ) {
+
+        if (troubleTimer) {
+
+          clearTimeout(
+            troubleTimer
+          );
+
+        }
+
+        window.location.replace(
+          status.targetUrl
+        );
+
+      }
+
+    }
+
+    catch (error) {
+
+      /*
+       * Stay on recovery loader.
+       */
+
+    }
+
+  }
+
+
+  /*
+   * /stay MODE
+   */
+
+  async function showStartup() {
+
+    showScreen(
+      "startup"
+    );
+
+    await checkStayStatus();
+
+  }
+
+
+  async function checkStayStatus() {
+
+    const message =
+      document.getElementById(
+        "startupMessage"
+      );
+
+    const enterButton =
+      document.getElementById(
+        "enterKioskButton"
+      );
+
+    try {
+
+      const status =
+        await api(
+          "/api/status"
+        );
+
+      currentTargetUrl =
+        status.targetUrl;
+
+      currentTargetReady =
+        status.targetReady;
+
+
+      /*
+       * WIFI
+       */
+
+      const wifiStatus =
+        document.getElementById(
+          "wifiStatus"
+        );
+
+      wifiStatus.textContent =
+        status.wifi.connected
+          ? status.wifi.ssid
+          : "Disconnected";
+
+      setStateColor(
+        wifiStatus,
+        status.wifi.connected
+      );
+
+      document
+        .getElementById(
+          "wifiIp"
+        )
+        .textContent =
+          status.wifi.ipAddress
+          || "Unavailable";
+
+
+      /*
+       * ETHERNET
+       */
+
+      const ethernetStatus =
+        document.getElementById(
+          "ethernetStatus"
+        );
+
+      ethernetStatus.textContent =
+        status.ethernet.connected
+          ? "Connected"
+          : "Disconnected";
+
+      setStateColor(
+        ethernetStatus,
+        status.ethernet.connected
+      );
+
+      document
+        .getElementById(
+          "ethernetIp"
+        )
+        .textContent =
+          status.ethernet.ipAddress
+          || "Unavailable";
+
+
+      /*
+       * TARGET
+       */
+
+      document
+        .getElementById(
+          "targetAddress"
+        )
+        .textContent =
+          status.targetUrl;
+
+      enterButton.disabled =
+        !status.targetReady;
+
+
+      if (status.targetReady) {
+
+        message.className =
+          "message success";
+
+        message.textContent =
+          "Target is online.";
+
+        return;
+
+      }
+
+
+      if (
+        !status.wifi.connected &&
+        !status.ethernet.connected
+      ) {
+
+        message.className =
+          "message error";
+
+        message.textContent =
+          "No network connection.";
+
+      }
+
+      else {
+
+        message.className =
+          "message error";
+
+        message.textContent =
+          "Target is currently unavailable.";
+
+      }
+
+    }
+
+    catch (error) {
+
+      currentTargetReady =
+        false;
+
+      enterButton.disabled =
+        true;
+
+      message.className =
+        "message error";
+
+      message.textContent =
+        "Controller error: "
+        + error.message;
+
+    }
+
+  }
+
+
+  /*
+   * WIFI
+   */
+
+  async function showWifiScreen() {
+
+    showScreen(
+      "wifi"
+    );
+
+    await scanNetworks();
+
+  }
+
+
+  async function scanNetworks() {
+
+    const list =
+      document.getElementById(
+        "networks"
+      );
+
+    const message =
+      document.getElementById(
+        "wifiMessage"
+      );
+
+    list.innerHTML = "";
+
+    message.className =
+      "message loading";
+
+    message.textContent =
+      "Scanning for networks…";
+
+
+    try {
+
+      const data =
+        await api(
+          "/api/wifi/networks"
+        );
+
+      message.textContent = "";
+
+
+      if (!data.networks.length) {
+
+        message.className =
+          "message error";
+
+        message.textContent =
+          "No networks found.";
+
+        return;
+
+      }
+
+
+      for (
+        const network
+        of data.networks
+      ) {
+
+        const button =
+          document.createElement(
+            "button"
+          );
+
+        button.className =
+          "network";
+
+        button.textContent =
+          `${network.ssid} — ${network.signal}%${network.secure ? " 🔒" : ""}`;
+
+        button.onclick =
+          () => {
+
+            selectNetwork(
+              network
+            );
+
+          };
+
+        list.appendChild(
+          button
+        );
+
+      }
+
+    }
+
+    catch (error) {
+
+      message.className =
+        "message error";
+
+      message.textContent =
+        error.message;
+
+    }
+
+  }
+
+
+  function selectNetwork(network) {
+
+    selectedSSID =
+      network.ssid;
+
+
+    if (network.secure) {
+
+      document
+        .getElementById(
+          "passwordTitle"
+        )
+        .textContent =
+          `Connect to ${network.ssid}`;
+
+      document
+        .getElementById(
+          "wifiPassword"
+        )
+        .value = "";
+
+      document
+        .getElementById(
+          "passwordMessage"
+        )
+        .textContent = "";
+
+      showScreen(
+        "password"
+      );
+
+      setTimeout(
+        () => {
+
+          document
+            .getElementById(
+              "wifiPassword"
+            )
+            .focus();
+
+        },
+        100
+      );
+
+      return;
+
+    }
+
+
+    connectOpenNetwork(
+      network.ssid
+    );
+
+  }
+
+
+  async function connectOpenNetwork(
+    ssid
+  ) {
+
+    const message =
+      document.getElementById(
+        "wifiMessage"
+      );
+
+    message.className =
+      "message loading";
+
+    message.textContent =
+      `Connecting to ${ssid}…`;
+
+
+    try {
+
+      const result =
+        await api(
+          "/api/wifi/connect",
+          {
+            method: "POST",
+
+            body:
+              JSON.stringify({
+                ssid: ssid,
+                password: ""
+              })
+          }
+        );
+
+      message.className =
+        "message success";
+
+      message.textContent =
+        result.message
+        || `Connected to ${ssid}.`;
+
+      setTimeout(
+        () => {
+
+          showStartup();
+
+        },
+        850
+      );
+
+    }
+
+    catch (error) {
+
+      message.className =
+        "message error";
+
+      message.textContent =
+        error.message;
+
+    }
+
+  }
+
+
+  async function connectSecuredNetwork() {
+
+    const password =
+      document
+        .getElementById(
+          "wifiPassword"
+        )
+        .value;
+
+    const message =
+      document.getElementById(
+        "passwordMessage"
+      );
+
+    message.className =
+      "message loading";
+
+    message.textContent =
+      `Connecting to ${selectedSSID}…`;
+
+
+    try {
+
+      const result =
+        await api(
+          "/api/wifi/connect",
+          {
+            method: "POST",
+
+            body:
+              JSON.stringify({
+                ssid:
+                  selectedSSID,
+
+                password:
+                  password
+              })
+          }
+        );
+
+      message.className =
+        "message success";
+
+      message.textContent =
+        result.message
+        || `Connected to ${selectedSSID}.`;
+
+      setTimeout(
+        () => {
+
+          showStartup();
+
+        },
+        850
+      );
+
+    }
+
+    catch (error) {
+
+      message.className =
+        "message error";
+
+      message.textContent =
+        error.message;
+
+    }
+
+  }
+
+
+  /*
+   * TARGET
+   */
+
+  async function showTargetScreen() {
+
+    try {
+
+      const config =
+        await api(
+          "/api/config"
+        );
+
+      const input =
+        document.getElementById(
+          "targetInput"
+        );
+
+      input.value =
+        config.targetUrl || "";
+
+
+      /*
+       * RECENT TARGET PRESETS
+       */
+
+      const recentTargets =
+        document.getElementById(
+          "recentTargets"
+        );
+
+      recentTargets.innerHTML =
+        "";
+
+      const history =
+        Array.isArray(
+          config.recentTargets
+        )
+          ? config.recentTargets
+          : [];
+
+
+      if (!history.length) {
+
+        const empty =
+          document.createElement(
+            "div"
+          );
+
+        empty.className =
+          "recent-targets-empty";
+
+        empty.textContent =
+          "No recent targets yet.";
+
+        recentTargets.appendChild(
+          empty
+        );
+
+      }
+
+      else {
+
+        for (
+          const url
+          of history
+        ) {
+
+          const button =
+            document.createElement(
+              "button"
+            );
+
+          button.className =
+            "recent-target";
+
+          button.textContent =
+            url;
+
+          button.title =
+            url;
+
+
+          /*
+           * A preset ONLY fills the field.
+           * It does not save or navigate.
+           */
+
+          button.onclick =
+            () => {
+
+              input.value =
+                url;
+
+              const message =
+                document.getElementById(
+                  "targetMessage"
+                );
+
+              message.className =
+                "message";
+
+              message.textContent =
+                "";
+
+            };
+
+
+          recentTargets.appendChild(
+            button
+          );
+
+        }
+
+      }
+
+
+      const message =
+        document.getElementById(
+          "targetMessage"
+        );
+
+      message.className =
+        "message";
+
+      message.textContent =
+        "";
+
+
+      /*
+       * IMPORTANT:
+       *
+       * Do NOT focus targetInput here.
+       *
+       * This keeps Squeekboard closed when
+       * Edit Target first opens and lets the
+       * user see/tap the recent presets.
+       */
+
+      showScreen(
+        "target"
+      );
+
+    }
+
+    catch (error) {
+
+      const message =
+        document.getElementById(
+          "startupMessage"
+        );
+
+      message.className =
+        "message error";
+
+      message.textContent =
+        error.message;
+
+    }
+
+  }
+
+
+  async function saveTarget() {
+
+    const input =
+      document.getElementById(
+        "targetInput"
+      );
+
+    const message =
+      document.getElementById(
+        "targetMessage"
+      );
+
+    message.className =
+      "message loading";
+
+    message.textContent =
+      "Saving target…";
+
+
+    try {
+
+      await api(
+        "/api/config",
+        {
+          method: "POST",
+
+          body:
+            JSON.stringify({
+              targetUrl:
+                input.value.trim()
+            })
+        }
+      );
+
+      message.className =
+        "message success";
+
+      message.textContent =
+        "Target saved.";
+
+
+      setTimeout(
+        () => {
+
+          showStartup();
+
+        },
+        500
+      );
+
+    }
+
+    catch (error) {
+
+      message.className =
+        "message error";
+
+      message.textContent =
+        error.message;
+
+    }
+
+  }
+
+
+  /*
+   * INITIALIZE
+   */
+
+  if (stayMode) {
+
+    showStartup();
+
+
+    setInterval(
+      () => {
+
+        const startup =
+          document.getElementById(
+            "startup"
+          );
+
+        if (
+          startup.classList.contains(
+            "active"
+          )
+        ) {
+
+          checkStayStatus();
+
+        }
+
+      },
+      3000
+    );
+
+  }
+
+  else {
+
+    startNormalMode();
+
+  }
+
+</script>
+
+</body>
+</html>

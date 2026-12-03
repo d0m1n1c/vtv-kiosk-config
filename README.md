@@ -1,0 +1,31 @@
+# VTV Raspberry Pi kiosk
+
+This repository is for the Raspberry Pi that opens the equipment checkout site. The Nuxt app has its own repository.
+
+**Capture status:** Captured from the running Pi over read-only SSH on December 3, 2026. The reviewed payload contains the controller, local UI, Labwc settings, service unit and Plymouth theme. See [the observed inventory](INVENTORY.md) for exact versions and outstanding checks.
+
+## Capture the working Pi
+
+Use the Pi's LAN IP if multicast DNS fails. Establish SSH trust using the Pi's verified host key. For password login, keep an authenticated SSH multiplexing session open and pass its socket as `VTV_SSH_CONTROL_PATH`. Then run:
+
+```bash
+./scripts/capture.sh dom@vtv-kiosk.local
+```
+
+The script uses read-only SSH and writes into an ignored, private local directory under `capture/`. It records platform, package versions, service state, known paths, selected boot flags and active NetworkManager connection types and IP methods. It pulls an explicit list of controller, Labwc, systemd and Plymouth candidates. It never requests passwords, tunnel credentials, saved connection files, browser profiles, raw boot files or live controller config. Candidate source can still contain embedded private values. Review text and image metadata locally before promoting any file to `payload/` or sharing inventory.
+
+The list of additional paths helps find modifications outside the original file map. Review systemd drop-ins, display-manager autologin, user session startup, polkit permissions, touch input and keyboard changes on the Pi. Package ownership alone cannot establish that a file was edited. Document each confirmed dependency and local customization before declaring the capture complete. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+## Recreate on a replacement Pi
+
+1. Start with the captured arm64 Raspberry Pi desktop environment based on Debian 13. Use the package and session details in [INVENTORY.md](INVENTORY.md). Create the kiosk account and configure LightDM for the `rpd-labwc` session with that account as the autologin user.
+2. Review the bundled payload and verify that the destination has the expected `wlan0` and `eth0` interfaces. Chromium opens the loopback controller on port 8765. The systemd service uses root for NetworkManager operations. The replacement places its code in root-owned `/opt/vtv-kiosk` and its private runtime state in `/var/lib/vtv-kiosk`. The kiosk account owns its Labwc files.
+3. Copy `config/config.example.json` to `config.local.json` and replace `targetUrl` with an approved checkout URL. Leave `recentTargets` empty.
+4. On the destination Pi, run `sudo ./scripts/install.sh KIOSK_USER ./config.local.json`. The installer stages the controller and user Labwc files, then enables and starts the reviewed systemd unit. It stops on different existing destination files. A restarted Labwc session or a reboot is needed to test kiosk autostart.
+5. Apply confirmed system-wide Labwc changes if needed. Compare the destination defaults with `payload/labwc/system-autostart`, `system-rc.xml` and `greeter-environment` before applying them to the corresponding paths in the inventory. Keep its original available for recovery.
+6. Restore Plymouth separately. Place the reviewed theme in `/usr/share/plymouth/themes/vtv-kiosk/` and confirm the definition points to the installed script and assets. Activate it and regenerate initramfs using the destination release's documented Plymouth tooling. Add only verified splash flags to the existing single-line boot command line and preserve all root and storage arguments. Apply any confirmed firmware directive within the appropriate existing section. Keep boot-file backups on the destination Pi.
+7. Configure new Wi-Fi credentials and any direct Ethernet settings locally. For Mac Direct Ethernet, confirm the interface, addressing mode, subnet and whether a default route is intended. Provision Tailscale or Cloudflare Tunnel separately if the capture confirms they are needed. Enroll the replacement as a new device. Verify boot, touch, Chromium launch, checkout connectivity and the local recovery screen after a reboot.
+
+## GitHub
+
+Use a private repository for reviewed configuration. Before the first push, inspect `git diff --cached` and the tracked file list. Keep each device's runtime config and networking credentials local. The GitHub owner and repository name are pending selection.

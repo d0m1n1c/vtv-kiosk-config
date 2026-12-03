@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=VTV Kiosk
+Description=VTV Equipment Checkout boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/vtv-kiosk
+ScriptFile=/usr/share/plymouth/themes/vtv-kiosk/vtv-kiosk.script

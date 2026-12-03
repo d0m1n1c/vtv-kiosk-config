@@ -1,0 +1,30 @@
+Window.SetBackgroundTopColor(0.02, 0.02, 0.025);
+Window.SetBackgroundBottomColor(0.02, 0.02, 0.025);
+
+logo_image = Image("logo.png");
+logo_sprite = Sprite(logo_image);
+
+logo_x = Window.GetWidth() / 2 - logo_image.GetWidth() / 2;
+logo_y = Window.GetHeight() / 2 - logo_image.GetHeight() / 2 - 20;
+
+logo_sprite.SetX(logo_x);
+logo_sprite.SetY(logo_y);
+logo_sprite.SetZ(100);
+
+text_image = Image.Text(
+    "Starting Equipment Checkout...",
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    "Sans 16"
+);
+
+text_sprite = Sprite(text_image);
+
+text_x = Window.GetWidth() / 2 - text_image.GetWidth() / 2;
+text_y = logo_y + logo_image.GetHeight() + 12;
+
+text_sprite.SetX(text_x);
+text_sprite.SetY(text_y);
+text_sprite.SetZ(100);
